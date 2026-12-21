@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Triplex Sapientia</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/png" href="img/icono.png">
+<link rel="apple-touch-icon" href="img/icono-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#040712">
+</head>
+<body>
+<div id="bg"></div>
+<section id="screen-home" class="screen active">
+  <div class="sky"></div>
+  <div class="frame"></div>
+  <button id="iris-secret" aria-label="Ojo"></button>
+  <h1>Triplex<br><strong>Sapientia</strong></h1>
+  <div class="home-actions">
+    <button class="btn main" id="btn-play">Jugar</button>
+    <button class="btn" id="btn-settings">Ajustes y calibración</button>
+    <button class="link" data-go="help">Cómo jugar</button>
+    <p class="credits">Creado con <img src="img/credito-muse.png" alt=""> Muse · <img src="img/credito-gpt.png" alt=""> GPT Astra 6.3 · <img src="img/credito-suno.png" alt=""> Suno</p>
+  </div>
+</section>
+<section class="screen" id="help">
+  <button class="back" data-go="screen-home">← Volver</button>
+  <h2>Cómo jugar</h2><div class="rule"></div>
+  <article>
+    <h3>Cuatro carriles</h3>
+    <p>Toca el carril cuando el centro de la gema cruce el sello de su color. En ordenador usa el teclado: D, F, J y K, o las flechas ← ↓ ↑ →, un carril por tecla; mantén la tecla en las sostenidas y pulsa P o Escape para pausar. Con ratón o pantalla táctil toca directamente los carriles. Dos gemas unidas se tocan a la vez.</p>
+    <h3>Sostenidas</h3>
+    <p>Si la gema tiene una estela, mantén pulsado hasta que pase el rombo final. Mientras dura, solo aparecerá una nota más a la vez, en la otra mitad de la pantalla, para que puedas alcanzarla con el otro dedo o la otra mano. Si haces pausa, vuelve a pulsar durante la cuenta atrás.</p>
+    <h3>Racha y eclipse</h3>
+    <p>Cada 10 aciertos sube el multiplicador, hasta ×4. Reúne 16 perfectos sin fallar para activar el eclipse. Durante ocho pulsos, los puntos se duplican. Fallar o tocar en vacío rompe la racha.</p>
+    <h3>Ensayo</h3>
+    <p>En la pantalla de dificultad puedes ensayar 20 segundos desde el punto que elijas. Un clic marca cada golpe del mapa. Los ensayos no guardan récords.</p>
+    <h3>Sincronización</h3>
+    <p>Calibra primero el sonido y después la imagen. Repite la prueba al cambiar de auriculares o altavoz.</p>
+    <h3>Ranking local y online</h3>
+    <p>Guarda tu nombre en Ajustes. Cada canción y nivel tiene diez puestos en tu dispositivo y un top 50 online con las mejores puntuaciones de quien haya jugado en el navegador. SSS exige una partida perfecta y FC indica una racha completa sin soltar notas ni tocar en vacío.</p>
+    <p class="secret-hint">Tres toques en el ojo que preside el inicio abren una puerta oculta.</p>
+    <h3>Créditos</h3>
+    <p>App creada con ayuda de inteligencia artificial: Muse, GPT Astra 6.3 y Suno.</p>
+  </article>
+</section>
+<section id="screen-songs" class="screen">
+  <button class="back" data-go="screen-home">← Volver</button>
+  <h2>Discografía</h2>
+  <div id="albums">
+    <button data-album="unus"><img src="img/album.jpg" alt="">Unus Mundus</button>
+    <button data-album="eye"><img src="img/eye.jpg" alt="">The Eye Above Us</button>
+    <button data-album="threefold"><img src="img/threefold.jpg" alt="">The Threefold Flame</button>
+    <button data-album="monetize"><img src="img/monetize-cover.jpg" alt="">Monetize</button>
+  </div>
+  <div id="collection">
+    <button data-album="extras">✦ &nbsp; Extras</button>
+    <button data-album="local">♫ &nbsp; Mi música</button>
+  </div>
+  <div id="import-panel" hidden>
+    <button class="btn" id="import-button">Importar audio</button>
+    <input type="file" id="import-file" accept="audio/*,.mp3,.ogg,.wav,.flac,.m4a,.aac" hidden>
+    <p id="import-status" class="hint" role="status">Elige un archivo de audio para crear cuatro mapas. La música se guarda en este dispositivo.</p>
+  </div>
+  <div id="library-info" class="subtitle"></div>
+  <div id="song-list"></div>
+</section>
+<!-- DIFICULTAD -->
+<section id="screen-diff" class="screen">
+  <button class="back" data-go="screen-songs">← Temas</button>
+  <img class="diff-cover" id="diff-cover" alt="">
+  <h2 class="screen-title" id="diff-title" style="margin-top:12px"></h2>
+  <p class="hint" id="diff-sub" style="margin-top:2px"></p>
+  <div class="rule"></div>
+  <div class="hint" id="diff-notice"></div>
+  <button class="link" id="btn-board">✦ &nbsp; Ranking local y online</button>
+  <div id="rehearsal">
+    <label><input id="practice" type="checkbox"> Ensayo con clic · 20 s</label>
+    <label id="cue" hidden>Desde <output id="cue-time">0:00</output>
+      <input type="range" min="0" step="1" value="0" id="cue-range">
+    </label>
+  </div>
+  <div id="diff-list"></div>
+  <button class="link" id="remove-song" hidden>Eliminar de Mi música</button>
+</section>
+
+<section id="screen-ranking" class="screen">
+  <button class="back" id="ranking-back">← Volver</button>
+  <div class="subtitle" id="ranking-subtitle">Top 10 · Local</div>
+  <h2 id="ranking-title"></h2>
+  <div id="ranking-modes">
+    <button id="ranking-mode-local" aria-pressed="true">Local</button>
+    <button id="ranking-mode-online" aria-pressed="false">Online</button>
+  </div>
+  <div id="ranking-levels"></div>
+  <p class="hint" id="ranking-status" role="status"></p>
+  <ol id="ranking-list"></ol>
+  <p class="hint">Por puntos, precisión y combo máximo. FC indica una racha completa.</p>
+</section>
+<!-- AJUSTES -->
+<section id="screen-settings" class="screen">
+  <button class="back" data-go="screen-home">← Volver</button>
+  <h2 class="screen-title">Ajustes</h2>
+  <div class="rule"></div>
+  <div class="setting">
+    <label>Ajuste de audio <span class="val" id="offset-val">0 ms</span></label>
+    <input type="range" id="offset-range" min="-200" max="200" step="1" value="0">
+    <p>Ajusta el juicio de las notas respecto al sonido que oyes. Si tus toques
+       salen «tarde», baja el valor. Si salen «temprano», súbelo.</p>
+  </div>
+  <div class="setting">
+    <label>Ajuste de vídeo <span class="val" id="voffset-val">0 ms</span></label>
+    <input type="range" id="voffset-range" min="-200" max="200" step="1" value="0">
+    <p>Compensa el retardo de la pantalla: desplaza solo dónde se dibujan las notas,
+       sin cambiar el juicio. Súbelo si las notas parecen llegar al círculo
+       después de oír el golpe.</p>
+  </div>
+  <div id="calib-box" style="text-align:center">
+    <div id="calib-circle" role="button" tabindex="0"><img src="img/iris.svg" alt="Pulso"></div>
+    <button class="btn small" id="btn-calib-audio">Calibrar audio (escucha)</button>
+    <button class="btn small" id="btn-calib-video">Calibrar vídeo (mira)</button>
+    <p class="hint" id="calib-msg">Calibra primero el audio y después el vídeo. Deja pasar dos pulsos y toca el ojo al ritmo de los diez siguientes.</p>
+  </div>
+  <div class="setting">
+    <label>Velocidad de notas <span class="val" id="speed-val">×1.0</span></label>
+    <input type="range" id="speed-range" min="0.7" max="1.6" step="0.1" value="1">
+    <p>Más velocidad = las notas caen más rápido y se ven menos tiempo, pero se leen mejor separadas.</p>
+  </div>
+  <div class="setting"><label for="player">Nombre en el ranking</label><input id="player" maxlength="16" type="text" placeholder="Local"></div>
+  <div class="toggle-row"><span>Vibración al acertar</span><button aria-label="Vibración" class="toggle on" id="vib-toggle"></button></div>
+  <div class="setting">
+    <label>Intensidad de vibración <span class="val" id="vib-val">70 %</span></label>
+    <input type="range" id="vib-range" min="0" max="100" step="5" value="70">
+    <p>Solo vibra cuando aciertas una nota; al fallar no vibra, para que notes el fallo al instante.</p>
+  </div>
+  <p class="hint" style="margin-top:22px">Triplex Sapientia · Sapientia Records</p>
+</section>
+
+<!-- JUEGO -->
+<section id="screen-game" class="screen">
+  <canvas id="game-canvas"></canvas>
+  <div id="hud">
+    <div id="hud-top">
+      <div><div id="hud-score">0</div><div id="hud-mult">×1</div></div>
+      <div id="hud-combo"></div>
+      <button aria-label="Pausa" id="btn-pause">❚❚</button>
+    </div>
+    <div id="progress-wrap"><div id="progress-bar"></div></div>
+  </div>
+  <div id="power"><span id="power-label">Eclipse</span><meter id="power-fill" max="16" value="0"></meter></div>
+  <div id="playing-title"></div><div id="judgement"></div>
+  <div id="judgement-sub"></div>
+  <div id="countdown">3</div>
+  <div class="overlay" id="overlay-pause">
+    <h2 id="pause-title">Pausa</h2>
+    <div class="rule"></div>
+    <button class="btn" id="btn-resume">Seguir</button>
+    <button class="btn" id="btn-restart">Reiniciar</button>
+    <button class="btn" id="btn-quit">Salir</button>
+  </div>
+  <div class="overlay" id="overlay-results">
+    <div class="subtitle" id="res-song"></div>
+    <div class="grade" id="res-grade">S</div>
+    <div class="new-record" id="res-record" style="display:none">✦ Nuevo récord ✦</div>
+    <div class="result-grid" id="res-grid"></div>
+    <p class="hint" id="res-suggest" style="display:none"></p>
+    <button class="btn small" id="btn-apply-offset" style="display:none">Aplicar ajuste sugerido</button>
+    <div id="res-online" hidden>
+      <p class="hint" id="res-online-status" role="status"></p>
+      <input id="res-nickname" maxlength="16" type="text" placeholder="Tu apodo" autocomplete="nickname">
+      <button class="btn small" id="btn-submit-online">Subir récord online</button>
+    </div>
+    <button class="link" id="res-board">Ver ranking local y online</button>
+    <button class="btn" id="btn-again">Otra vez</button>
+    <button class="btn" id="btn-change">Cambiar tema</button>
+    <button class="btn" id="btn-menu">Menú</button>
+  </div>
+</section>
+
+<div id="toast" role="status" hidden></div>
+<audio id="audio" preload="metadata"></audio>
+<audio id="preview" preload="metadata"></audio>
+
+<script src="assets.js"></script>
+<script src="charts.js"></script>
+<script src="twofingers.js"></script>
+<script src="audio.js"></script>
+<script src="online.js"></script>
+<script src="ranking.js"></script>
+<script src="autochart.js"></script>
+<script src="import.js"></script>
+<script src="game.js"></script>
+<script src="stage.js"></script>
+</body></html>
