@@ -26,6 +26,9 @@ const settings = {
   vib: localStorage.getItem('ts_vib') !== '0',
   vibLevel: Math.min(100,Math.max(0,parseInt(localStorage.getItem('ts_vib_level') ?? '70',10) || 0)),
   noteSize: [1,1.12,1.22].includes(parseFloat(localStorage.getItem('ts_note_size'))) ? parseFloat(localStorage.getItem('ts_note_size')) : 1,
+  menuMusic: localStorage.getItem('ts_menu_music') !== '0',
+  menuVol: Math.min(100,Math.max(0,parseInt(localStorage.getItem('ts_menu_vol') ?? '50',10) || 0)),
+  uiSfx: localStorage.getItem('ts_ui_sfx') !== '0',
 };
 function saveSettings() {
   localStorage.setItem('ts_offset', settings.offset);
@@ -34,7 +37,42 @@ function saveSettings() {
   localStorage.setItem('ts_vib', settings.vib ? '1' : '0');
   localStorage.setItem('ts_vib_level', settings.vibLevel);
   localStorage.setItem('ts_note_size', settings.noteSize);
+  localStorage.setItem('ts_menu_music', settings.menuMusic ? '1' : '0');
+  localStorage.setItem('ts_menu_vol', settings.menuVol);
+  localStorage.setItem('ts_ui_sfx', settings.uiSfx ? '1' : '0');
 }
+/* Música de menú en bucle: suena en menús y lector del tratado; se pausa
+   con fundido al entrar en el selector de dificultad (para dar paso a la
+   preescucha breve de la canción) y en partida, y se reanuda al volver. */
+const MENU_SCREENS = ['screen-home','help','screen-songs','screen-settings','screen-trophies','screen-tratado','screen-ranking'];
+function menuMusicFor(screen) {
+  AE.menuSet(settings.menuMusic && MENU_SCREENS.includes(screen), settings.menuVol/100*.5);
+}
+function uiSfx(kind) { if (settings.uiSfx) AE.sfx(kind); }
+/* Autoplay: el audio arranca tras la primera interacción. */
+for (const ev of ['pointerdown','keydown']) {
+  addEventListener(ev, () => {
+    if (AE.menu.interacted) return;
+    AE.menu.interacted = true;
+    AE.ensureCtx();
+    menuMusicFor(currentScreen);
+  }, {capture:true});
+}
+/* Efectos al pulsar opciones: delegación discreta, sin sonidos en partida. */
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || b.disabled || currentScreen==='screen-game') return;
+  if (b.classList.contains('back') || b.id==='ranking-back') uiSfx('back');
+  else if (b.dataset.album || b.id.startsWith('ranking-mode') || b.classList.contains('tratado-toc-item')) uiSfx('tab');
+  else if (b.id==='btn-trophies' || b.classList.contains('tratado-entry') || b.id==='iris-secret') uiSfx('open');
+  else uiSfx('tap');
+});
+let lastTick = 0;
+document.addEventListener('input', e => {
+  if (e.target.type!=='range' || currentScreen==='screen-game') return;
+  const now = performance.now();
+  if (now-lastTick>90) { lastTick = now; uiSfx('tick'); }
+});
 /* Intensidad ajustable: el nivel escala la duración del pulso.
    Por defecto 70 %, más perceptible que el pulso fijo anterior. */
 function vibrate(ms) {
@@ -57,6 +95,7 @@ function show(id) {
   if (id !== 'screen-diff') stopPreview();
   if (id !== 'screen-settings') cancelCalib();
   if (id === 'screen-songs') buildSongList();
+  menuMusicFor(id);
 }
 document.querySelectorAll('[data-go]').forEach(b =>
   b.addEventListener('click', () => show(b.dataset.go)));
@@ -212,10 +251,11 @@ function openDiff(song) {
 }
 /* ---------- ajustes ---------- */
 const offRange = $('offset-range'), voffRange = $('voffset-range'),
-      spdRange = $('speed-range'), vibRange = $('vib-range');
+      spdRange = $('speed-range'), vibRange = $('vib-range'), menuVolRange = $('menu-vol-range');
 offRange.value = settings.offset; voffRange.value = settings.voffset;
 spdRange.value = settings.speed;
 vibRange.value = settings.vibLevel;
+menuVolRange.value = settings.menuVol;
 function refreshSettings() {
   $('offset-val').textContent = (settings.offset > 0 ? '+' : '') + settings.offset + ' ms';
   $('voffset-val').textContent = (settings.voffset > 0 ? '+' : '') + settings.voffset + ' ms';
@@ -229,6 +269,11 @@ function refreshSettings() {
     b.classList.toggle('on',on); b.setAttribute('aria-pressed',on);
   });
   document.querySelector('.note-preview').style.setProperty('--note-scale',settings.noteSize);
+  $('menu-music-toggle').classList.toggle('on', settings.menuMusic);
+  $('menu-music-toggle').setAttribute('aria-pressed', settings.menuMusic);
+  $('ui-sfx-toggle').classList.toggle('on', settings.uiSfx);
+  $('ui-sfx-toggle').setAttribute('aria-pressed', settings.uiSfx);
+  $('menu-vol-val').textContent = settings.menuVol + ' %';
 }
 offRange.addEventListener('input', () => {
   settings.offset = parseInt(offRange.value, 10); saveSettings(); refreshSettings();
@@ -249,6 +294,18 @@ $('vib-toggle').addEventListener('click', () => {
 document.querySelectorAll('#note-size button').forEach(b=>b.addEventListener('click',()=>{
   settings.noteSize=parseFloat(b.dataset.noteSize); saveSettings(); refreshSettings();
 }));
+$('menu-music-toggle').addEventListener('click', () => {
+  settings.menuMusic = !settings.menuMusic; saveSettings(); refreshSettings();
+  menuMusicFor(currentScreen);
+});
+$('ui-sfx-toggle').addEventListener('click', () => {
+  settings.uiSfx = !settings.uiSfx; saveSettings(); refreshSettings();
+  if (settings.uiSfx) uiSfx('open');
+});
+menuVolRange.addEventListener('input', () => {
+  settings.menuVol = parseInt(menuVolRange.value, 10); saveSettings(); refreshSettings();
+  AE.menuVolume(settings.menuVol/100*.5);
+});
 refreshSettings();
 
 let calib = null;
@@ -330,6 +387,7 @@ function songPos(at=performance.now()) {
 function songNow(at) { return songPos(at)+settings.offset/1000; }
 function drawNow() { return songPos()+settings.voffset/1000; }
 async function startGame(song,diff) {
+  AE.menuSet(false);
   stopPreview();
   audio.pause();
   AE.stopSource();
@@ -605,6 +663,7 @@ function finishGame() {
     suggest.style.display = 'none';
     applyBtn.style.display = 'none';
   }
+  menuMusicFor('screen-home');
   $('overlay-results').classList.add('active');
   $('overlay-results').scrollTop=0;
 
@@ -691,7 +750,8 @@ function leave(screen) {
 $('btn-quit').onclick = $('btn-change').onclick = ()=>leave('screen-songs');
 $('btn-menu').onclick = ()=>leave('screen-home');
 document.addEventListener('visibilitychange',()=>{
-  if (document.hidden) { cancelCalib(); pauseGame(); stopPreview(); }
+  if (document.hidden) { cancelCalib(); pauseGame(); stopPreview(); AE.menuStop(); }
+  else if (!$('overlay-results').classList.contains('active')) menuMusicFor(currentScreen);
 });
 window.__game = ()=>G;
 window.__hitLane = hitLane;

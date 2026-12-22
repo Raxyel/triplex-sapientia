@@ -88,3 +88,96 @@ const AE = {
     }
   }
 };
+
+/* ---------- Música de menú y efectos de interfaz ----------
+   El tema de Oskar (audio/menu-tema.mp3) lleva un crossfade de 3 s
+   horneado al final, así que con loop=true de WebAudio suena en bucle
+   continuo, sin silencio entre repeticiones. En GitHub Pages el archivo
+   vive en Supabase Storage (assetUrl lo resuelve); si aún no está subido,
+   la carga falla en silencio y el menú simplemente no suena. */
+AE.menu = { buffer:null, src:null, gain:null, desired:false, volume:.25,
+            loading:false, unavailable:false, interacted:false };
+AE.menuLoad = async function () {
+  const m = this.menu;
+  if (m.buffer || m.loading || m.unavailable) return m.buffer;
+  m.loading = true;
+  try {
+    let bytes;
+    if (window.AndroidBridge?.readAssetBase64) {
+      const raw = atob(AndroidBridge.readAssetBase64('audio/menu-tema.mp3'));
+      const data = new Uint8Array(raw.length);
+      for (let i=0;i<raw.length;i++) data[i]=raw.charCodeAt(i);
+      bytes = data.buffer;
+    } else {
+      const res = await fetch(assetUrl('audio/menu-tema.mp3'));
+      if (!res.ok) throw Error('sin tema de menú');
+      bytes = await res.arrayBuffer();
+    }
+    m.buffer = await this.ensureCtx().decodeAudioData(bytes);
+  } catch { m.unavailable = true; }
+  m.loading = false;
+  return m.buffer;
+};
+AE.menuApply = async function () {
+  const m = this.menu;
+  if (!m.desired || !m.interacted || document.hidden) { this.menuStop(); return; }
+  const ctx = this.ensureCtx();
+  if (ctx.state==='suspended') await ctx.resume().catch(()=>{});
+  const buffer = await this.menuLoad();
+  if (!buffer || !m.desired || document.hidden) return;
+  if (!m.src) {
+    m.src = ctx.createBufferSource();
+    m.src.buffer = buffer;
+    m.src.loop = true;               /* bucle continuo, sin hueco */
+    m.gain = ctx.createGain();
+    m.gain.gain.value = 0;
+    m.src.connect(m.gain).connect(ctx.destination);
+    m.src.start();
+  }
+  const t = ctx.currentTime;
+  m.gain.gain.cancelScheduledValues(t);
+  m.gain.gain.setTargetAtTime(m.volume, t, .45);   /* fundido de entrada */
+};
+AE.menuStop = function () {
+  const m = this.menu;
+  if (!m.src) return;
+  const src = m.src, gain = m.gain, t = this.ctx.currentTime;
+  m.src = m.gain = null;
+  gain.gain.cancelScheduledValues(t);
+  gain.gain.setTargetAtTime(0, t, .18);            /* fundido de salida */
+  setTimeout(()=>{ try { src.stop(); } catch {} }, 700);
+};
+AE.menuSet = function (on, volume) {
+  if (volume != null) this.menu.volume = volume;
+  this.menu.desired = !!on;
+  if (on) this.menuApply(); else this.menuStop();
+};
+AE.menuVolume = function (volume) {
+  this.menu.volume = volume;
+  if (this.menu.gain) this.menu.gain.gain.setTargetAtTime(volume, this.ctx.currentTime, .08);
+};
+/* Efectos UI sintetizados: campana/cuenco suave, madera y metal dorado.
+   Muy cortos y discretos, sin archivos. */
+AE.sfx = function (kind) {
+  if (!this.menu.interacted) return;
+  const ctx = this.ensureCtx();
+  if (ctx.state==='suspended') ctx.resume().catch(()=>{});
+  const t = ctx.currentTime + .001;
+  const tone = (freq, at, dur, gain, type='sine') => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0, at);
+    g.gain.linearRampToValueAtTime(gain, at+.008);
+    g.gain.exponentialRampToValueAtTime(.0001, at+dur);
+    o.connect(g).connect(ctx.destination);
+    o.start(at); o.stop(at+dur+.02);
+  };
+  switch (kind) {
+    case 'back':  tone(587,t,.16,.07); tone(440,t+.05,.18,.06); break;
+    case 'tab':   tone(740,t,.12,.05); tone(1108,t,.09,.025); break;
+    case 'open':  tone(523,t,.22,.07); tone(784,t+.07,.26,.07); tone(1047,t+.14,.3,.05); break;
+    case 'error': tone(196,t,.2,.06,'triangle'); break;
+    case 'tick':  tone(1250,t,.05,.018); break;
+    default:      tone(880,t,.18,.07); tone(1318,t,.12,.03); break; /* tap */
+  }
+};

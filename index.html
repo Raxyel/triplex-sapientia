@@ -168,6 +168,13 @@
     <p>Si las gemas se te quedan pequeñas, súbelo: se guarda en este dispositivo y se aplica al jugar.</p>
   </div>
   <div class="setting"><label for="player">Nombre en el ranking</label><input id="player" maxlength="16" type="text" placeholder="Local"></div>
+  <div class="toggle-row"><span>Música de menú</span><button aria-label="Música de menú" class="toggle on" id="menu-music-toggle"></button></div>
+  <div class="setting">
+    <label>Volumen de la música de menú <span class="val" id="menu-vol-val">50 %</span></label>
+    <input type="range" id="menu-vol-range" min="0" max="100" step="5" value="50">
+    <p>El tema de fondo suena en bucle en los menús y mientras lees el tratado; se pausa al elegir canción para que suene su preescucha.</p>
+  </div>
+  <div class="toggle-row"><span>Efectos de menú</span><button aria-label="Efectos de menú" class="toggle on" id="ui-sfx-toggle"></button></div>
   <div class="toggle-row"><span>Vibración al acertar</span><button aria-label="Vibración" class="toggle on" id="vib-toggle"></button></div>
   <div class="setting">
     <label>Intensidad de vibración <span class="val" id="vib-val">70 %</span></label>
