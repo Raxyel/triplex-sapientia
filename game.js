@@ -130,7 +130,49 @@ function buildSongList() {
     b.onclick = ()=>openDiff(s);
     list.append(b);
   }
+  if (album==='extras') {
+    const t = document.createElement('button');
+    t.className = 'song tratado-entry';
+    t.innerHTML = '<span class="tratado-entry-icon" aria-hidden="true"></span><span class="meta"><span class="num">✦ Lectura</span><span class="name">Tratado de alquimia mental</span><span class="sub">El tratado completo, para leer dentro del juego</span></span>';
+    t.onclick = openTratado;
+    list.append(t);
+  }
 }
+/* Lector del tratado (Extras): el texto va incrustado en tratado.js y se
+   carga solo al abrirlo, para no pesar en el arranque. Funciona sin red
+   en Android (file://) y en la web. */
+let tratadoReady = false;
+function openTratado() {
+  show('screen-tratado');
+  if (tratadoReady) return;
+  const body = $('tratado-body'), toc = $('tratado-toc');
+  body.innerHTML = '<p class="hint">Abriendo el tratado…</p>';
+  const fill = () => {
+    body.innerHTML = window.TRATADO.html;
+    toc.replaceChildren();
+    const h = document.createElement('p');
+    h.className = 'tratado-toc-title'; h.textContent = 'Índice';
+    toc.append(h);
+    window.TRATADO.chapters.forEach((c, i) => {
+      const b = document.createElement('button');
+      b.className = 'tratado-toc-item';
+      b.textContent = (i+1) + '. ' + c.title;
+      b.onclick = () => {
+        const el = document.getElementById(c.id);
+        if (el) el.scrollIntoView({behavior:'smooth', block:'start'});
+      };
+      toc.append(b);
+    });
+    tratadoReady = true;
+  };
+  if (window.TRATADO) { fill(); return; }
+  const sc = document.createElement('script');
+  sc.src = 'tratado.js';
+  sc.onload = fill;
+  sc.onerror = () => { body.innerHTML = '<p class="hint">No se pudo abrir el tratado.</p>'; };
+  document.body.append(sc);
+}
+$('tratado-top').onclick = () => $('screen-tratado').scrollTo({top:0, behavior:'smooth'});
 $('practice').onchange = ()=>{ $('cue').hidden = !$('practice').checked; };
 $('cue-range').oninput = ()=>{ $('cue-time').textContent = fmtTime(+$('cue-range').value); };
 function openDiff(song) {
@@ -657,6 +699,7 @@ function handleBack() {
       return true;
     case 'screen-diff': show('screen-songs'); return true;
     case 'screen-ranking': $('ranking-back').click(); return true;
+    case 'screen-tratado': show('screen-songs'); return true;
     case 'screen-songs': case 'help': case 'screen-settings': case 'screen-trophies':
       show('screen-home'); return true;
     default: // inicio

@@ -251,3 +251,48 @@ meter::-webkit-meter-optimum-value{background:linear-gradient(90deg,#ce8736,#ffd
 .ach-banner-text strong{font:19px var(--serif);letter-spacing:.04em;color:var(--ivory)}
 @media(prefers-reduced-motion:reduce){
   .ach-banner,.ach-banner-glow,.ach-banner-medal{animation:none}}
+
+/* Tratado de alquimia mental (Extras) */
+.tratado-entry-icon{width:min(16vw,76px);aspect-ratio:1;flex:none;border:1px solid var(--gold);
+  background:radial-gradient(circle at 50% 42%,#ffca6a2e,transparent 62%),linear-gradient(#0a1018,#05080e);
+  position:relative}
+.tratado-entry-icon:before{content:'☉';position:absolute;inset:0;display:grid;place-items:center;
+  font-size:38px;color:var(--gold);text-shadow:0 0 14px #eab96b88}
+.tratado-head{text-align:center;width:min(100%,640px)}
+.tratado-eye{width:56px;height:56px;margin:2px auto 4px;
+  background:radial-gradient(circle at 50% 50%,#ffca6a33,transparent 70%),url(img/iris.svg) center/contain no-repeat}
+.tratado-head h2{letter-spacing:.14em;text-transform:uppercase;font-size:26px;
+  background:linear-gradient(#c68e47,#fff5d5 40%,#f0c786 60%,#c4863a);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.tratado-head-sub{font-style:italic;color:#cfbfab;margin-top:6px}
+#tratado-toc{width:min(100%,640px);margin:20px 0 6px;border:1px solid var(--line);
+  background:#060b12bd;padding:14px 16px}
+.tratado-toc-title{font-family:var(--serif);letter-spacing:.2em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:8px}
+.tratado-toc-item{display:block;width:100%;text-align:left;padding:9px 2px;min-height:44px;
+  border-bottom:1px solid #b9894733;color:var(--ivory);font-size:17px}
+.tratado-toc-item:last-child{border-bottom:none}
+#tratado-body{width:min(100%,640px);user-select:text;-webkit-user-select:text}
+#tratado-body .tratado-cover{text-align:center;margin:18px 0 8px}
+#tratado-body .kicker{font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold)}
+#tratado-body h1{font-family:var(--serif);font-size:34px;line-height:1.2;margin:10px 0 6px;color:var(--ivory)}
+#tratado-body .sub{font-style:italic;color:#e8cf9f;font-size:19px}
+#tratado-body .rule{width:120px;height:2px;background:var(--gold);margin:14px auto}
+#tratado-body h2{font-family:var(--serif);font-size:24px;line-height:1.25;color:var(--gold);
+  border-bottom:1px solid var(--line);padding-bottom:8px;margin:34px 0 14px;scroll-margin-top:14px}
+#tratado-body h3{font-size:20px;color:#f0c786;margin:20px 0 8px}
+#tratado-body p,#tratado-body li{font:17px/1.65 Georgia,'Times New Roman',serif;color:#e9dfc9}
+#tratado-body p{margin:0 0 12px;text-align:left}
+#tratado-body ul,#tratado-body ol{margin:6px 0 14px;padding-left:24px}
+#tratado-body li{margin-bottom:6px}
+#tratado-body .box{border:1px solid var(--line);border-left:4px solid var(--gold);
+  background:#0a0f16cc;padding:13px 16px;margin:14px 0}
+#tratado-body .box p{margin:0}
+#tratado-body .axiom{font-style:italic;font-size:19px;color:#f0c786;text-align:center;margin:12px 0}
+#tratado-body .small{font-size:15px}
+#tratado-body .tratado-url{color:#cdb488;word-break:break-all}
+#tratado-body .tratado-tablewrap{overflow-x:auto;margin:12px 0;-webkit-overflow-scrolling:touch}
+#tratado-body table{border-collapse:collapse;width:100%;min-width:0;font-size:14.5px;line-height:1.5}
+#tratado-body th{background:#2a1d0c;color:#f3e8cc;text-align:left;padding:8px 10px;font-family:var(--sans);letter-spacing:.04em}
+#tratado-body td{border-bottom:1px solid #b9894740;padding:8px 10px;vertical-align:top;color:#e9dfc9}
+#tratado-top{margin:26px 0 8px}
