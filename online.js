@@ -10,7 +10,7 @@ const ONLINE_CONFIG = {
   supabaseKey: 'sb_publishable_bcHfvuQGTrJxAENmKtB6RA__vwo9C6T', // clave publishable (pública, protegida por RLS)
 };
 const ONLINE_TOP = 50;
-const ONLINE_MAX_SUBMITS_PER_SESSION = 5;
+const ONLINE_MAX_SUBMITS_PER_SESSION = 30;
 let onlineSubmits = 0;
 let onlineLastSubmitAt = 0;
 
@@ -103,8 +103,8 @@ async function submitOnlineScore(run) {
   if (!onlineConfigured()) throw new Error('Ranking online aún no configurado.');
   if (!navigator.onLine) throw new Error('Sin conexión: tu récord queda guardado en local.');
   if (onlineSubmits >= ONLINE_MAX_SUBMITS_PER_SESSION)
-    throw new Error('Has enviado varias puntuaciones en esta sesión; '
-      + 'recarga la página para seguir subiendo récords.');
+    throw new Error('Has enviado muchas puntuaciones seguidas; '
+      + 'cierra y vuelve a abrir el juego para seguir subiendo récords.');
   if (Date.now() - onlineLastSubmitAt < 3000)
     throw new Error('Espera unos segundos entre envíos.');
   let res;
