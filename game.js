@@ -17,7 +17,7 @@ const DIFFS = [
 const LANE_COLORS = ['#52f9d1','#ff6577','#ffcf59','#94a6ff'];
 const WINDOWS = [ ['Perfecto', 0.050, 300, '#e6c87a'],
                   ['Genial',   0.100, 200, '#9fd18b'],
-                  ['Bien',     0.150, 100, '#7fb3d5'] ];
+                  ['Bien',     0.180, 100, '#7fb3d5'] ];
 
 const settings = {
   offset: parseInt(localStorage.getItem('ts_offset') || '0', 10),
@@ -384,7 +384,7 @@ function playbackError(message) {
 function scheduleStart(pos, lead = 1.8) {
   const g = G;
   g.resumeDeadline=pos+.22;
-  for (const n of g.active.values()) n.owner=null;
+  for (const n of g.active.values()) { n.owner=null; n.graceUntil=0; }
   g.startPos = g.pausedPos = pos;
   $('countdown').style.display = 'flex';
   $('btn-pause').disabled = false;
@@ -406,9 +406,18 @@ function scheduleStart(pos, lead = 1.8) {
   }
 }
 function multiplier() { return Math.min(4,1+Math.floor(G.combo/10))*(G.eclipseUntil>0?2:1); }
+let lastMult = 1;
 function updateHud() {
   $('hud-score').textContent = G.score.toLocaleString('es-ES');
-  $('hud-mult').textContent = '×'+multiplier();
+  const m = multiplier(), mel = $('hud-mult');
+  mel.textContent = '×'+m;
+  mel.className = 'mult-'+Math.min(4,m)+(G.eclipseUntil>0?' eclipse':'');
+  $('hud-combo').className = 'combo-'+Math.min(4,1+Math.floor(G.combo/10));
+  if (m!==lastMult) {
+    lastMult = m;
+    mel.getAnimations?.().forEach(a=>a.cancel());
+    mel.animate([{transform:'scale(1.55)'},{transform:'scale(1)'}],{duration:280,easing:'ease-out'});
+  }
   $('hud-combo').innerHTML = G.combo>1 ? G.combo+'<small>COMBO</small>' : '';
   $('power-fill').value = G.charge;
   $('power-label').textContent = G.eclipseUntil>0?'Eclipse ×2':'Eclipse';
@@ -444,27 +453,30 @@ function settleHold(n,ok) {
   } else {
     G.dropped++;
     G.flashBad[n.lane]=performance.now();
-    showJudgement('Soltaste','#ff706c');
+    showJudgement('Soltaste','#e3b3ff');
     breakCombo();
   }
 }
+const HOLD_GRACE_MS = 180;
 function release(owner,at=performance.now()) {
   if (!G?.playing || G.over) return;
   for (const n of G.active.values()) {
-    if (n.owner===owner) settleHold(n,songNow(at)>=n.tail-.085);
+    if (n.owner!==owner) continue;
+    if (songNow(at)>=n.tail-.085) settleHold(n,true);
+    else { n.owner=null; n.graceUntil=performance.now()+HOLD_GRACE_MS; }
   }
 }
 function hitLane(lane,at=performance.now(),owner='auto'+lane) {
   if (!G?.playing || G.over) return;
   const active=G.active.get(lane);
-  if (active && active.owner===null) { active.owner=owner; return; }
+  if (active && active.owner===null) { active.owner=owner; active.graceUntil=0; return; }
   if (active && songNow(at)>=active.tail) settleHold(active,true);
   if (songPos(at)<G.startPos-.15) return;
   const now = songNow(at);
   let best = null, dt = Infinity;
   for (let i=G.cursor;i<G.notes.length;i++) {
     const n = G.notes[i];
-    if (n.t>now+.151) break;
+    if (n.t>now+.181) break;
     if (n.hit || n.missed || n.lane!==lane) continue;
     if (Math.abs(n.t-now)<dt) { best=n; dt=Math.abs(n.t-now); }
   }
@@ -473,7 +485,7 @@ function hitLane(lane,at=performance.now(),owner='auto'+lane) {
     if (now>=G.from && now<G.end) {
       G.flashBad[lane] = performance.now();
       G.empty++;
-      showJudgement('En vacío','#ff8276');
+      showJudgement('En vacío','#e3b3ff');
       breakCombo();
     }
     return;
@@ -509,10 +521,9 @@ function hitLane(lane,at=performance.now(),owner='auto'+lane) {
 }
 function advance(pos) {
   const now = pos+settings.offset/1000;
-  for (const n of G.active.values()) {
-    if (n.owner===null) {
-      if (pos>=G.resumeDeadline) settleHold(n,false);
-    } else if (now>=n.tail) settleHold(n,true);
+  for (const n of [...G.active.values()]) {
+    if (now>=n.tail) settleHold(n,true);
+    else if (n.owner===null && !(n.graceUntil>performance.now()) && pos>=G.resumeDeadline) settleHold(n,false);
   }
   if (G.eclipseUntil>0 && now>=G.eclipseUntil) {
     G.eclipseUntil = -1;
@@ -528,7 +539,7 @@ function advance(pos) {
       G.counts[3]++;
       G.judged++;
       G.flashBad[n.lane]=performance.now();
-      showJudgement('Fallo','#ff6655');
+      showJudgement('Fallo','#e3b3ff');
       breakCombo();
     }
     G.cursor++;
@@ -606,6 +617,16 @@ canvas.addEventListener('pointerdown', e=>{
   if (lane>=0 && lane<4) {
     canvas.setPointerCapture(e.pointerId);
     hitLane(lane,eventTime(e),'p'+e.pointerId);
+  }
+});
+canvas.addEventListener('pointermove', e=>{
+  if (!G?.playing || G.over || !e.buttons) return;
+  const {x0,laneW}=geometry();
+  const lane = Math.floor((e.clientX-x0)/laneW);
+  const owner='p'+e.pointerId;
+  for (const n of G.active.values()) {
+    if (n.owner===owner && lane!==n.lane) release(owner,eventTime(e));
+    else if (n.owner===null && n.graceUntil>performance.now() && lane===n.lane) { n.owner=owner; n.graceUntil=0; }
   }
 });
 for (const name of ['pointerup','pointercancel','lostpointercapture']) {

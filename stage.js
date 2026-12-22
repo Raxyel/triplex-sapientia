@@ -61,14 +61,18 @@ function seal(c,x,y,r,lane,flash,bad) {
   const hold=G.active.get(lane);
   if (hold) {
     glow(c,x,y,r*1.7,hold.owner===null?'#ffc354cc':ink+'aa');
+    if (hold.owner===null && hold.graceUntil>performance.now()) ring(c,x,y,r*1.28,'#ffd166',3);
     ring(c,x,y,r*1.1,'#fffae5',3);
   }
   if (flash || bad) {
     c.globalAlpha=bad?1:flash;
     if (bad) {
-      glow(c,x,y,r*1.6,'#ed1609');
-      line(c,x-r*.45,y-r*.45,x+r*.45,y+r*.45,'#fff1e0',4);
-      line(c,x-r*.45,y+r*.45,x+r*.45,y-r*.45,'#fff1e0',4);
+      glow(c,x,y,r*1.9,'#b45cff');
+      ring(c,x,y,r*1.05,'#f3e2ff',3);
+      line(c,x-r*.5,y-r*.5,x+r*.5,y+r*.5,'#7b2ff7',9);
+      line(c,x-r*.5,y+r*.5,x+r*.5,y-r*.5,'#7b2ff7',9);
+      line(c,x-r*.5,y-r*.5,x+r*.5,y+r*.5,'#ffffff',4);
+      line(c,x-r*.5,y+r*.5,x+r*.5,y-r*.5,'#ffffff',4);
     } else {
       glow(c,x,y,2*r,ink);
       ring(c,x,y,(1.8-.8*flash)*r,ink,3);
@@ -79,10 +83,23 @@ function seal(c,x,y,r,lane,flash,bad) {
 function gem(c,x,y,r,lane,missed) {
   const img=sprites[0][lane];
   if (!img.naturalWidth) return;
-  if (missed) c.globalAlpha=.35;
+  if (missed) {
+    // Ceniza: gema apagada a gris con X violeta/blanca, inconfundible
+    // en cualquier carril, también en el rojo.
+    c.save();
+    c.globalAlpha=.5;
+    if ('filter' in c) c.filter='grayscale(1) brightness(.75)';
+    c.drawImage(img,x-r*1.15,y-r*.72,r*2.3,r*1.44);
+    c.restore();
+    glow(c,x,y,r*1.5,'#b45cff88');
+    line(c,x-r*.55,y-r*.55,x+r*.55,y+r*.55,'#7b2ff7',7);
+    line(c,x-r*.55,y+r*.55,x+r*.55,y-r*.55,'#7b2ff7',7);
+    line(c,x-r*.55,y-r*.55,x+r*.55,y+r*.55,'#ffffff',3);
+    line(c,x-r*.55,y+r*.55,x+r*.55,y-r*.55,'#ffffff',3);
+    return;
+  }
   glow(c,x,y,r*1.35,LANE_COLORS[lane]+'85');
   c.drawImage(img,x-r*1.15,y-r*.72,r*2.3,r*1.44);
-  c.globalAlpha=1;
 }
 // Color del metal, altura del motivo y posición horizontal de cada portada.
 const stages={
@@ -155,7 +172,7 @@ function scene(c,geo,now,wall) {
     poly(c,path,i%2?'#081220e8':'#050a12e8');
     const bad=Math.max(0,1-(wall-G.flashBad[i])/320);
     const flash=Math.max(0,1-(wall-G.flashes[i])/260);
-    const tint=bad?'#ff3737':ink;
+    const tint=bad?'#b45cff':ink;
     const g=c.createLinearGradient(0,T,0,Y);
     g.addColorStop(0,tint+'00'); g.addColorStop(1,tint);
     c.globalAlpha=Math.min(.94,.13+.66*flash+.75*bad);
@@ -201,7 +218,7 @@ function scene(c,geo,now,wall) {
   for (let i=Math.max(0,G.cursor-5);i<G.notes.length;i++) {
     const n=G.notes[i], dt=n.t-now;
     if (dt>approach) break;
-    if (n.hit || dt<-.21) continue;
+    if (n.hit || dt<-.32) continue;
     const f=depth(dt), y=at(f);
     const x=X(n.lane+.5,f), next=G.notes[i+1];
     if (next?.t===n.t && !next.hit) line(c,x,y,X(next.lane+.5,f),y,'#ffe294',2);

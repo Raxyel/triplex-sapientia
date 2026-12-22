@@ -296,3 +296,16 @@ meter::-webkit-meter-optimum-value{background:linear-gradient(90deg,#ce8736,#ffd
 #tratado-body th{background:#2a1d0c;color:#f3e8cc;text-align:left;padding:8px 10px;font-family:var(--sans);letter-spacing:.04em}
 #tratado-body td{border-bottom:1px solid #b9894740;padding:8px 10px;vertical-align:top;color:#e9dfc9}
 #tratado-top{margin:26px 0 8px}
+
+/* v5.6: racha/multiplicador bien visible y errores inconfundibles */
+#hud-mult{display:inline-block;margin-top:3px;padding:1px 12px;border:2px solid var(--gold);
+  border-radius:999px;background:#0a0f18d9;font-size:22px;font-weight:700;line-height:1.25;
+  text-align:center;text-shadow:0 2px 6px black}
+#hud-mult.mult-1{color:#cfc4ae;border-color:#8a7c5f;font-size:19px}
+#hud-mult.mult-2{color:#ffe9b8;border-color:#d9a94e}
+#hud-mult.mult-3{color:#ffd166;border-color:#ffb347;box-shadow:0 0 14px #ffb34766}
+#hud-mult.mult-4{color:#fff3d6;border-color:#ffdf84;background:#3a2408e6;box-shadow:0 0 20px #ffcb44aa}
+#hud-mult.eclipse{color:#fff;border-color:#fff;background:#4a3200e6;box-shadow:0 0 26px #ffdf84}
+#hud-combo.combo-2{color:#ffe9b8}
+#hud-combo.combo-3{color:#ffd166;text-shadow:0 2px 6px black,0 0 16px #ffb34788}
+#hud-combo.combo-4{color:#fff3d6;text-shadow:0 2px 6px black,0 0 22px #ffcb44}
