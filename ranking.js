@@ -142,6 +142,7 @@ async function prepareOnlineSubmit(g,grade,acc,fc) {
         : 'Récord subido al ranking online.';
       input.hidden=true; button.hidden=true;
       pendingOnlineRun=null;
+      window.__achOnline?.(position);
     } catch (err) {
       status.textContent=err.message;
       button.disabled=false;

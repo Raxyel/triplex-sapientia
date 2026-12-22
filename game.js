@@ -312,6 +312,7 @@ async function startGame(song,diff) {
   $('judgement').textContent = $('judgement-sub').textContent = '';
   $('overlay-pause').classList.remove('active');
   $('overlay-results').classList.remove('active');
+  $('res-achievements').hidden = true;
   $('btn-pause').disabled = true;
   $('countdown').style.display = 'flex';
   $('countdown').textContent = '…';
@@ -507,6 +508,7 @@ function finishGame() {
   const grade=gradeFor(acc,fc && G.counts[0]===total);
   const place=G.counts[0]+G.counts[1]+G.counts[2]>0 ? recordRun(G,grade,acc,fc) : 0;
   if (place || G.score) prepareOnlineSubmit(G,grade,acc,fc);
+  window.__achFinish?.(G);
   $('res-board').hidden=G.practice;
   $('res-record').textContent=[fc?'Full combo':'',place?'#'+place+' local':'',place===1?'Nuevo récord':''].filter(Boolean).join(' · ');
   const timing = estimate(G.errors);
@@ -655,7 +657,7 @@ function handleBack() {
       return true;
     case 'screen-diff': show('screen-songs'); return true;
     case 'screen-ranking': $('ranking-back').click(); return true;
-    case 'screen-songs': case 'help': case 'screen-settings':
+    case 'screen-songs': case 'help': case 'screen-settings': case 'screen-trophies':
       show('screen-home'); return true;
     default: // inicio
       if (Date.now() < exitArmUntil) return false;
@@ -684,6 +686,7 @@ $('iris-secret').onclick=()=>{
   vibrate(15);
   if (eyeTaps.length>=3) {
     localStorage.setItem('ts_secret','1');
+    window.__achSecret?.();
     eyeTaps=[];
     openDiff(DATA.songs.find(s=>s.album==='secret'));
   }

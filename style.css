@@ -172,3 +172,82 @@ meter::-webkit-meter-optimum-value{background:linear-gradient(90deg,#ce8736,#ffd
 .credits img{height:16px;width:auto;vertical-align:-3px;margin:0 1px}
 
 .seg{display:flex;gap:8px;margin:10px 0}.seg button{flex:1;min-height:48px;background:#0a1220;color:#cfc7ba;border:1px solid var(--line);font:inherit;font-size:16px;cursor:pointer}.seg button.on{background:var(--gold);color:#171106;border-color:var(--gold);font-weight:700}.note-preview{display:flex;justify-content:center;gap:6px;padding:6px 0 2px}.note-preview img{width:calc(64px*var(--note-scale,1));height:auto;transition:width .15s}
+
+/* ---------- Trofeos alquímicos (v5.4) ---------- */
+#screen-trophies{background:radial-gradient(ellipse 90% 42% at 50% 0%,#3a2a1240,transparent 70%)}
+.ach-head{text-align:center;width:min(100%,480px);margin-bottom:6px}
+.ach-head-eye{width:74px;height:44px;margin:2px auto 4px;color:var(--gold);
+  background:radial-gradient(ellipse at 50% 50%,#ffca6a33,transparent 70%)}
+.ach-head h2{letter-spacing:.22em;text-indent:.22em;text-transform:uppercase;
+  background:linear-gradient(#c68e47,#fff5d5 40%,#f0c786 60%,#c4863a);
+  background-clip:text;-webkit-background-clip:text;color:transparent}
+.ach-head-sub{font:15px var(--sans);letter-spacing:.28em;text-indent:.28em;
+  text-transform:uppercase;color:#b9a37e;margin-top:2px}
+#trophies-count{margin:14px auto 8px;font:17px var(--sans);letter-spacing:.14em;color:#cfbfab}
+.ach-count-num{font:30px var(--serif);color:var(--gold);text-shadow:0 0 18px #ebae5170}
+#trophies-bar{width:min(72vw,320px);height:5px;margin:0 auto;background:#ffffff1c;
+  border:1px solid #b9894740;position:relative}
+#trophies-bar-fill{display:block;height:100%;width:0;
+  background:linear-gradient(90deg,#a87639,#ffe3a0,#c88941);
+  box-shadow:0 0 12px #f4ae4180;transition:width .6s ease}
+#trophies-list{width:min(100%,520px);padding-bottom:26px}
+.ach-cat{display:flex;align-items:center;gap:12px;margin:26px 0 12px;
+  font-size:16px;letter-spacing:.24em;text-indent:.1em;text-transform:uppercase;color:var(--gold)}
+.ach-cat:before,.ach-cat:after{content:'';flex:1;height:1px;
+  background:linear-gradient(90deg,transparent,#a8763980,transparent)}
+.ach-row{display:flex;align-items:center;gap:14px;padding:11px 12px;margin-bottom:8px;
+  background:linear-gradient(100deg,#0a1119d9,#070c13b8);
+  border:1px solid #b9894733;position:relative}
+.ach-row.unlocked{border-color:#dca35e73;
+  background:linear-gradient(100deg,#1d1608e6,#0a0f16cc 55%);
+  box-shadow:inset 0 0 24px #f4ae4114,0 4px 14px #0008}
+.ach-row.locked{opacity:.82}
+.ach-medal{flex:0 0 auto;width:58px;height:58px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;position:relative;
+  border:1px solid #b9894755;background:radial-gradient(circle at 50% 38%,#16202c,#05090f 72%)}
+.ach-medal:before{content:'';position:absolute;inset:3px;border-radius:50%;
+  border:1px dashed #b9894740}
+.ach-row.unlocked .ach-medal{color:#ffd98c;border-color:#eab96b;
+  background:radial-gradient(circle at 50% 36%,#4a3410,#140d04 74%);
+  box-shadow:0 0 18px #f4ae4155,inset 0 0 14px #f4ae4133}
+.ach-row.unlocked .ach-medal:before{border-color:#eab96b66}
+.ach-row.locked .ach-medal{color:#5d6470}
+.ach-icon{width:36px;height:36px}
+.ach-body{flex:1;min-width:0;text-align:left}
+.ach-name{display:block;font:17px/1.2 var(--serif);letter-spacing:.04em;color:var(--ivory)}
+.ach-row.locked .ach-name{color:#9aa0a8}
+.ach-desc{display:block;font:14.5px/1.4 system-ui,sans-serif;color:#cfc7ba;margin-top:2px}
+.ach-row.locked .ach-desc{color:#8b9096}
+.ach-prog{display:flex;align-items:center;gap:9px;margin-top:7px}
+.ach-prog-bar{flex:1;max-width:190px;height:4px;background:#ffffff1a;position:relative}
+.ach-prog-bar i{display:block;height:100%;
+  background:linear-gradient(90deg,#a87639,#ffdf94)}
+.ach-prog-num{font:13.5px var(--sans);letter-spacing:.08em;color:var(--gold)}
+.ach-date{flex:0 0 auto;font:13px var(--sans);letter-spacing:.06em;color:#b9a37e;text-align:right}
+.ach-lock{flex:0 0 auto;color:#4c525b;font-size:15px;padding-right:4px}
+/* Aviso de desbloqueo en resultados */
+#res-achievements{width:min(88vw,380px);margin:10px auto 2px}
+.ach-banner{display:flex;align-items:center;gap:13px;padding:10px 14px;margin-bottom:8px;
+  position:relative;overflow:hidden;text-align:left;
+  background:linear-gradient(100deg,#241a08f2,#0a0f16e8 60%);
+  border:1px solid #eab96b;
+  box-shadow:0 0 26px #f4ae4140,inset 0 0 20px #f4ae411a;
+  animation:ach-in .55s cubic-bezier(.2,1.4,.4,1) both}
+.ach-banner-glow{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(105deg,transparent 30%,#ffe9b866 50%,transparent 70%);
+  transform:translateX(-110%);animation:ach-shine 1.15s ease .25s both}
+@keyframes ach-in{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes ach-shine{to{transform:translateX(110%)}}
+.ach-banner-medal{flex:0 0 auto;width:52px;height:52px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;color:#ffd98c;
+  border:1px solid #eab96b;position:relative;
+  background:radial-gradient(circle at 50% 36%,#4a3410,#140d04 74%);
+  box-shadow:0 0 18px #f4ae4166;
+  animation:ach-pop .7s cubic-bezier(.2,1.6,.4,1) both}
+.ach-banner-medal .ach-icon{width:33px;height:33px}
+@keyframes ach-pop{0%{transform:scale(.4) rotate(-14deg)}60%{transform:scale(1.14) rotate(4deg)}100%{transform:scale(1)}}
+.ach-banner-text small{display:block;font:13px var(--sans);letter-spacing:.26em;
+  text-transform:uppercase;color:var(--gold)}
+.ach-banner-text strong{font:19px var(--serif);letter-spacing:.04em;color:var(--ivory)}
+@media(prefers-reduced-motion:reduce){
+  .ach-banner,.ach-banner-glow,.ach-banner-medal{animation:none}}

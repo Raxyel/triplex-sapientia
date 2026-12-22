@@ -26,6 +26,7 @@
   <h1>Triplex<br><strong>Sapientia</strong></h1>
   <div class="home-actions">
     <button class="btn main" id="btn-play">Jugar</button>
+    <button class="btn" id="btn-trophies">Trofeos</button>
     <button class="btn" id="btn-settings">Ajustes y calibración</button>
     <button class="link" data-go="help">Cómo jugar</button>
     <p class="credits">Creado con <img src="img/credito-muse.png" alt=""> Muse · <img src="img/credito-gpt.png" alt=""> GPT Astra 6.3 · <img src="img/credito-suno.png" alt=""> Suno</p>
@@ -105,6 +106,17 @@
   <ol id="ranking-list"></ol>
   <p class="hint">Por puntos, precisión y combo máximo. FC indica una racha completa.</p>
 </section>
+<section id="screen-trophies" class="screen">
+  <button class="back" data-go="screen-home">← Volver</button>
+  <div class="ach-head">
+    <div class="ach-head-eye" aria-hidden="true"></div>
+    <h2>Trofeos</h2>
+    <p class="ach-head-sub">Los sellos de la obra</p>
+    <div id="trophies-count"></div>
+    <div id="trophies-bar"><i id="trophies-bar-fill"></i></div>
+  </div>
+  <div id="trophies-list"></div>
+</section>
 <!-- AJUSTES -->
 <section id="screen-settings" class="screen">
   <button class="back" data-go="screen-home">← Volver</button>
@@ -180,6 +192,7 @@
     <div class="subtitle" id="res-song"></div>
     <div class="grade" id="res-grade">S</div>
     <div class="new-record" id="res-record" style="display:none">✦ Nuevo récord ✦</div>
+    <div id="res-achievements" hidden></div>
     <div class="result-grid" id="res-grid"></div>
     <p class="hint" id="res-suggest" style="display:none"></p>
     <button class="btn small" id="btn-apply-offset" style="display:none">Aplicar ajuste sugerido</button>
@@ -209,4 +222,5 @@
 <script src="import.js"></script>
 <script src="game.js"></script>
 <script src="stage.js"></script>
+<script src="achievements.js"></script>
 </body></html>
