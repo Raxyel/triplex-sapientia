@@ -25,6 +25,7 @@ const settings = {
   speed: parseFloat(localStorage.getItem('ts_speed') || '1'),
   vib: localStorage.getItem('ts_vib') !== '0',
   vibLevel: Math.min(100,Math.max(0,parseInt(localStorage.getItem('ts_vib_level') ?? '70',10) || 0)),
+  noteSize: [1,1.12,1.22].includes(parseFloat(localStorage.getItem('ts_note_size'))) ? parseFloat(localStorage.getItem('ts_note_size')) : 1,
 };
 function saveSettings() {
   localStorage.setItem('ts_offset', settings.offset);
@@ -32,6 +33,7 @@ function saveSettings() {
   localStorage.setItem('ts_speed', settings.speed);
   localStorage.setItem('ts_vib', settings.vib ? '1' : '0');
   localStorage.setItem('ts_vib_level', settings.vibLevel);
+  localStorage.setItem('ts_note_size', settings.noteSize);
 }
 /* Intensidad ajustable: el nivel escala la duración del pulso.
    Por defecto 70 %, más perceptible que el pulso fijo anterior. */
@@ -179,6 +181,12 @@ function refreshSettings() {
   $('vib-toggle').classList.toggle('on', settings.vib);
   $('vib-toggle').setAttribute('aria-pressed', settings.vib);
   $('vib-val').textContent = settings.vibLevel + ' %';
+  $('note-size-val').textContent = settings.noteSize===1?'Normal':settings.noteSize===1.12?'Grande':'Muy grande';
+  document.querySelectorAll('#note-size button').forEach(b=>{
+    const on=parseFloat(b.dataset.noteSize)===settings.noteSize;
+    b.classList.toggle('on',on); b.setAttribute('aria-pressed',on);
+  });
+  document.querySelector('.note-preview').style.setProperty('--note-scale',settings.noteSize);
 }
 offRange.addEventListener('input', () => {
   settings.offset = parseInt(offRange.value, 10); saveSettings(); refreshSettings();
@@ -196,6 +204,9 @@ vibRange.addEventListener('change', () => vibrate(20));
 $('vib-toggle').addEventListener('click', () => {
   settings.vib = !settings.vib; saveSettings(); refreshSettings(); vibrate(30);
 });
+document.querySelectorAll('#note-size button').forEach(b=>b.addEventListener('click',()=>{
+  settings.noteSize=parseFloat(b.dataset.noteSize); saveSettings(); refreshSettings();
+}));
 refreshSettings();
 
 let calib = null;

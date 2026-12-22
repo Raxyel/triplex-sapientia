@@ -5,7 +5,9 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const TAU = 2*Math.PI;
 function geometry() {
   const w=innerWidth, h=innerHeight;
-  const laneW=Math.min(w*.24, h*.145, 140);
+  // En apaisado/escritorio el tope antiguo (140) dejaba la pista diminuta
+  // en pantallas anchas; en vertical se mantiene la escala de la app.
+  const laneW=w>h ? Math.min(w*.17, h*.175, 185) : Math.min(w*.24, h*.145, 140);
   return {w,h,laneW,x0:w/2-laneW*2,hitY:h*.825,top:h*.255};
 }
 function resize() {
@@ -188,7 +190,7 @@ function scene(c,geo,now,wall) {
     if (n.t-now>approach) break;
     if (!n.tail || n.tail<now || n.missed || (n.hit && !G.active.has(n.lane))) continue;
     const a=depth(Math.max(0,n.t-now)), b=depth(Math.min(approach,n.tail-now));
-    const center=n.lane+.5, spread=f=>L*(.045+.065*f);
+    const center=n.lane+.5, spread=f=>L*(.045+.065*f)*settings.noteSize;
     const x=X(center,a), y=at(a), u=X(center,b), v=at(b), color=LANE_COLORS[n.lane];
     poly(c,[[x-spread(a),y],[x+spread(a),y],[u+spread(b),v],[u-spread(b),v]],
       color+(n.hit?'de':'88'),color,2);
@@ -203,7 +205,7 @@ function scene(c,geo,now,wall) {
     const f=depth(dt), y=at(f);
     const x=X(n.lane+.5,f), next=G.notes[i+1];
     if (next?.t===n.t && !next.hit) line(c,x,y,X(next.lane+.5,f),y,'#ffe294',2);
-    gem(c,x,y,L*.34*(.42+.58*f),n.lane,n.missed);
+    gem(c,x,y,L*.355*(.42+.58*f)*settings.noteSize,n.lane,n.missed);
   }
   for (let i=0;i<4;i++) {
     const t=(wall-G.perfectAt[i])/360;

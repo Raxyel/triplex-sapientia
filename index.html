@@ -134,6 +134,16 @@
     <input type="range" id="speed-range" min="0.7" max="1.6" step="0.1" value="1">
     <p>Más velocidad = las notas caen más rápido y se ven menos tiempo, pero se leen mejor separadas.</p>
   </div>
+  <div class="setting">
+    <label>Tamaño de notas <span class="val" id="note-size-val">Normal</span></label>
+    <div class="seg" id="note-size" role="group" aria-label="Tamaño de notas">
+      <button type="button" data-note-size="1">Normal</button>
+      <button type="button" data-note-size="1.12">Grande</button>
+      <button type="button" data-note-size="1.22">Muy grande</button>
+    </div>
+    <div class="note-preview" aria-hidden="true"><img src="img/ui/note-0.svg" alt=""><img src="img/ui/note-1.svg" alt=""><img src="img/ui/note-2.svg" alt=""><img src="img/ui/note-3.svg" alt=""></div>
+    <p>Si las gemas se te quedan pequeñas, súbelo: se guarda en este dispositivo y se aplica al jugar.</p>
+  </div>
   <div class="setting"><label for="player">Nombre en el ranking</label><input id="player" maxlength="16" type="text" placeholder="Local"></div>
   <div class="toggle-row"><span>Vibración al acertar</span><button aria-label="Vibración" class="toggle on" id="vib-toggle"></button></div>
   <div class="setting">

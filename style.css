@@ -170,3 +170,5 @@ meter::-webkit-meter-optimum-value{background:linear-gradient(90deg,#ce8736,#ffd
 
 .credits{margin:14px auto 0;font-size:12.5px;letter-spacing:.04em;color:#c9b896;text-shadow:0 1px 6px #000}
 .credits img{height:16px;width:auto;vertical-align:-3px;margin:0 1px}
+
+.seg{display:flex;gap:8px;margin:10px 0}.seg button{flex:1;min-height:48px;background:#0a1220;color:#cfc7ba;border:1px solid var(--line);font:inherit;font-size:16px;cursor:pointer}.seg button.on{background:var(--gold);color:#171106;border-color:var(--gold);font-weight:700}.note-preview{display:flex;justify-content:center;gap:6px;padding:6px 0 2px}.note-preview img{width:calc(64px*var(--note-scale,1));height:auto;transition:width .15s}
